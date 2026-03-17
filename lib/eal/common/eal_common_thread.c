@@ -363,11 +363,12 @@ rte_thread_register(void)
 		rte_errno = EINVAL;
 		return -1;
 	}
-	if (!rte_mp_disable()) {
-		EAL_LOG(ERR, "Multiprocess in use, registering non-EAL threads is not supported.");
-		rte_errno = EINVAL;
-		return -1;
-	}
+	/* Note: rte_mp_disable() was originally called here to prevent
+	 * secondary process attachment when non-EAL threads are in use.
+	 * This is removed to allow rte_pdump to work with applications
+	 * that register non-EAL worker threads (e.g. grout). The pdump
+	 * framework only uses IPC + RX/TX callbacks and does not require
+	 * lcore synchronization with non-EAL threads. */
 	if (rte_thread_get_affinity_by_id(rte_thread_self(), &cpuset) != 0)
 		CPU_ZERO(&cpuset);
 	lcore_id = eal_lcore_non_eal_allocate();
